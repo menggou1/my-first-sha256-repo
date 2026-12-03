@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b12">
-  <meta name="description" content="我的第一个 SHA-256 哈希仓库。一段代码，一个指纹，一个新的开始。">
-  <title>my-first-sha256-repo — 一个新的开始</title>
+  <meta name="description" content="采用 SHA-256 对象格式的 Git 仓库与文本摘要计算工具。">
+  <title>my-first-sha256-repo | SHA-256</title>
   <style>
     :root {
       color-scheme: dark;
@@ -318,28 +318,28 @@
     </a>
     <nav class="nav" aria-label="主导航">
       <a href="#about">关于</a>
-      <a href="#hash-lab">哈希实验室</a>
+      <a href="#hash-lab">SHA-256 摘要计算</a>
       <a class="github-link" href="https://github.com/menggou1/my-first-sha256-repo" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </header>
 
   <main>
     <section class="hero wrap">
-      <div class="eyebrow reveal"><span class="status-dot"></span> GENESIS BLOCK · 001</div>
-      <h1 class="reveal"><span>一段代码，一个指纹</span></h1>
-      <p class="hero-copy reveal">这是我的第一个 SHA-256 哈希仓库。<br>每一次伟大的构建，都始于第一次 <strong>commit</strong>。</p>
+      <div class="eyebrow reveal"><span class="status-dot"></span> GIT OBJECT FORMAT · SHA-256</div>
+      <h1 class="reveal"><span>SHA-256</span></h1>
+      <p class="hero-copy reveal">采用 SHA-256 对象格式的 Git 仓库。<br>提供提交对象标识查询与文本消息摘要计算。</p>
       <div class="hero-actions reveal">
-        <a class="button button-primary" href="#hash-lab">进入哈希实验室 <span aria-hidden="true">↓</span></a>
+        <a class="button button-primary" href="#hash-lab">计算 SHA-256 <span aria-hidden="true">↓</span></a>
         <a class="button" href="https://github.com/menggou1/my-first-sha256-repo" target="_blank" rel="noreferrer">查看仓库 <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
-    <section class="wrap" aria-label="纪念哈希">
+    <section class="wrap" aria-label="当前主分支提交标识">
       <div class="hash-card">
         <div class="hash-inner">
-          <div class="card-label"><span>SHA-256 / REPO FINGERPRINT</span><span class="tag">IMMUTABLE · 256 BIT</span></div>
-          <code class="digest" id="hero-hash">03178b746eba68aeb2ea01e54462d0cd157b42264f1aa9a73b007a28a15d0337</code>
-          <div class="hash-meta"><span>INPUT: my-first-sha256-repo</span><span>ALGORITHM: SHA-256</span><span>OUTPUT: 64 HEX</span></div>
+          <div class="card-label"><span>GIT COMMIT / SHA-256</span><span class="tag">MAIN · HEAD</span></div>
+          <code class="digest" id="hero-hash">正在获取提交标识…</code>
+          <div class="hash-meta"><span>REF: refs/heads/main</span><span>ALGORITHM: SHA-256</span><span>OUTPUT: 64 HEX</span></div><p class="section-subtitle" id="commit-status" role="status">数据来源：GitHub API，main 分支当前提交（不一定等于页面部署版本）。</p>
         </div>
       </div>
     </section>
@@ -347,24 +347,25 @@
     <section class="section wrap" id="hash-lab">
       <div class="section-heading">
         <span class="section-kicker">01 / INTERACTIVE TOOL</span>
-        <h2>哈希实验室</h2>
-        <p class="section-subtitle">输入任意文本，亲手生成它的 SHA-256 指纹。相同输入，永远得到相同输出。</p>
+        <h2>SHA-256 摘要计算</h2>
+        <p class="section-subtitle">将输入文本按 UTF-8 编码转换为字节序列，再计算 SHA-256 消息摘要。相同字节序列必然得到相同摘要。</p>
       </div>
       <div class="lab">
-        <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">sha256-lab — browser runtime</span></div>
+        <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">sha256 · Web Crypto API</span></div>
         <div class="lab-body">
           <div>
-            <label class="field-label" for="hash-input">INPUT_STRING</label>
+            <label class="field-label" for="hash-input">输入文本</label>
             <textarea id="hash-input" maxlength="10000" placeholder="输入一些文字...">my-first-sha256-repo</textarea>
             <div class="lab-controls">
               <button class="button button-primary" id="hash-button" type="button">执行 SHA-256 <span aria-hidden="true">↵</span></button>
-              <span class="hint">UTF-8 · max 10k chars</span>
+              <span class="hint">UTF-8 · 最多 10,000 UTF-16 代码单元</span>
             </div>
+          <p class="section-subtitle">编码：UTF-8；保留输入中的空格与换行，不额外添加 BOM。</p>
           </div>
           <div>
-            <span class="field-label">OUTPUT_DIGEST</span>
+            <span class="field-label">SHA-256 消息摘要</span>
             <div class="output" aria-live="polite">
-              <span class="output-label">64-CHAR HEX STRING</span>
+              <span class="output-label">256 位 · 64 个十六进制字符</span>
               <code class="output-hash empty" id="hash-output">等待输入...</code>
             </div>
             <div class="output-actions">
@@ -378,29 +379,29 @@
 
     <section class="section wrap" id="about">
       <div class="section-heading">
-        <span class="section-kicker">02 / WHY IT MATTERS</span>
-        <h2>小小指纹，意义非凡</h2>
-        <p class="section-subtitle">一次开始，三个关于构建与创造的注脚。</p>
+        <span class="section-kicker">02 / TECHNICAL NOTES</span>
+        <h2>技术说明</h2>
+        <p class="section-subtitle">Git 对象标识与文本摘要的区别。</p>
       </div>
       <div class="principles">
         <article class="principle">
           <div class="principle-icon">{ }</div>
-          <h3>从零开始</h3>
-          <p>第一个仓库，是把想法交给世界的起点。接下来，每一行代码都是新的可能。</p>
+          <h3>Git 对象格式</h3>
+          <p>Git 对对象类型、字节长度、NUL 分隔符及对象内容组成的字节序列计算哈希，而非直接对仓库名称计算。</p>
         </article>
         <article class="principle">
           <div class="principle-icon">#256</div>
-          <h3>独一无二</h3>
-          <p>SHA-256 将内容映射成固定长度的数字指纹，微小变化，也会产生截然不同的结果。</p>
+          <h3>摘要与碰撞</h3>
+          <p>SHA-256 输出固定为 256 位。不同输入可能产生相同摘要，但目前不存在已知实用的通用碰撞攻击。</p>
         </article>
         <article class="principle">
           <div class="principle-icon">∞</div>
-          <h3>持续构建</h3>
-          <p>仓库从来不只是文件的集合。它记录探索、迭代，以及不断向前的每一步。</p>
+          <h3>文本编码</h3>
+          <p>文本使用 UTF-8 编码，不额外添加 BOM，不主动去除空白。字符 1 对应字节 0x31，并非 0x01。</p>
         </article>
       </div>
       <div class="milestone">
-        <div><div class="milestone-label">MILESTONE / 001</div><div class="milestone-title">第一个 SHA-256 仓库，已写入时间线。</div></div>
+        <div><div class="milestone-label">IMPLEMENTATION</div><div class="milestone-title">文本摘要在浏览器本地计算，无需上传输入内容。</div></div>
         <div class="milestone-glyph" aria-hidden="true">[✓]</div>
       </div>
     </section>
@@ -408,7 +409,7 @@
 
   <footer>
     <div class="footer-inner wrap">
-      <span>BUILT WITH CURIOSITY <span class="heart">♥</span> AND A LITTLE BIT OF CODE</span>
+      <span>SHA-256 · UTF-8 · WEB CRYPTO</span>
       <span>my-first-sha256-repo · 2026</span>
     </div>
   </footer>
@@ -459,7 +460,7 @@
         output.textContent = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
         output.classList.remove("empty");
         copyButton.disabled = false;
-        message.textContent = "计算完成 · digest ready";
+        message.textContent = `计算完成 · UTF-8 字节数：${bytes.length}`;
         message.classList.add("success");
       } catch (error) {
         message.textContent = "计算失败，请稍后重试。";
@@ -479,16 +480,34 @@
       }
     });
 
+    const heroHash = document.querySelector("#hero-hash");
+    async function loadCommit() {
+      const status = document.querySelector("#commit-status");
+      try {
+        const response = await fetch("https://api.github.com/repos/menggou1/my-first-sha256-repo/branches/main", {cache: "no-store"});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const sha = data.commit?.sha;
+        if (typeof sha !== "string" || !/^[0-9a-f]{64}$/i.test(sha)) throw new Error("Unexpected object ID");
+        heroHash.textContent = sha;
+      } catch (error) {
+        heroHash.textContent = "提交标识暂不可用";
+        status.textContent = "无法从 GitHub API 获取 main 当前提交，请直接查看 GitHub 仓库。";
+        console.error(error);
+      }
+    }
+    loadCommit();
     document.querySelector("#hero-hash").addEventListener("click", async event => {
+      if (!/^[0-9a-f]{64}$/i.test(event.currentTarget.textContent)) return;
       try {
         await copyText(event.currentTarget.textContent);
-        showToast("纪念哈希已复制");
+        showToast("提交标识已复制");
       } catch (error) {
         showToast("无法访问剪贴板");
         console.error("Copy failed:", error);
       }
     });
-    document.querySelector("#hero-hash").title = "点击复制纪念哈希";
+    document.querySelector("#hero-hash").title = "点击复制提交标识";
     document.querySelector("#hero-hash").style.cursor = "copy";
   </script>
 </body>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="我的第一个 SHA-256 哈希仓库。一段代码，一个指纹，一个新的开始。">
+  <title>my-first-sha256-repo — 一个新的开始</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b12;
+      --panel: rgba(15, 21, 33, .78);
+      --panel-solid: #0e1420;
+      --line: rgba(144, 170, 205, .14);
+      --muted: #8290a8;
+      --text: #e8eef8;
+      --cyan: #54f2d2;
+      --blue: #66a8ff;
+      --violet: #a78bfa;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(35, 91, 131, .27), transparent 44rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(133, 163, 202, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(133, 163, 202, .035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+      pointer-events: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+    }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .mono { font-family: var(--mono); }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(144, 170, 205, .09);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font: 600 13px var(--mono); }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(84, 242, 210, .4);
+      border-radius: 9px;
+      color: var(--cyan);
+      background: rgba(84, 242, 210, .07);
+      box-shadow: 0 0 24px rgba(84, 242, 210, .12);
+    }
+    .brand-name { color: #c9d5e7; }
+    .nav { display: flex; align-items: center; gap: 32px; color: var(--muted); font-size: 12px; }
+    .nav a:hover { color: var(--cyan); }
+    .github-link { color: var(--text) !important; }
+    .github-link::after { content: " ↗"; color: var(--cyan); }
+
+    .hero {
+      position: relative;
+      padding: 116px 0 82px;
+      text-align: center;
+    }
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      top: 90px;
+      left: 50%;
+      width: 500px;
+      height: 300px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(44, 131, 171, .18), transparent 68%);
+      content: "";
+      filter: blur(16px);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid rgba(84, 242, 210, .2);
+      border-radius: 999px;
+      color: #a5b8c9;
+      background: rgba(15, 35, 39, .48);
+      font: 11px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    h1 {
+      margin: 27px 0 17px;
+      font-size: clamp(35px, 7vw, 76px);
+      font-weight: 720;
+      letter-spacing: -.075em;
+      line-height: 1.08;
+    }
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, #f1f7ff 12%, #93c9ff 48%, #6df2d4 92%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+    .hero-copy { max-width: 550px; margin: auto; color: #93a1b7; font-size: 15px; line-height: 1.8; }
+    .hero-copy strong { color: #d6e1ef; font-weight: 500; }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; margin-top: 30px; }
+    .button {
+      min-height: 43px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #cbd6e5;
+      background: rgba(17, 24, 37, .82);
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color .2s, transform .2s, background .2s;
+    }
+    .button:hover { transform: translateY(-2px); border-color: rgba(84, 242, 210, .45); }
+    .button-primary {
+      border-color: rgba(84, 242, 210, .45);
+      color: #071411;
+      background: linear-gradient(110deg, #71f6d8, #70d7f0);
+      font-weight: 700;
+      box-shadow: 0 6px 26px rgba(84, 242, 210, .13);
+    }
+    .button-primary:hover { background: linear-gradient(110deg, #9bffe7, #9ae5fa); }
+
+    .hash-card {
+      position: relative;
+      max-width: 770px;
+      margin: 0 auto;
+      padding: 1px;
+      border-radius: 14px;
+      background: linear-gradient(130deg, rgba(84, 242, 210, .44), rgba(102, 168, 255, .18) 45%, rgba(167, 139, 250, .32));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+      text-align: left;
+    }
+    .hash-inner { padding: 19px 22px 21px; border-radius: 13px; background: rgba(10, 15, 24, .96); }
+    .card-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #8797ae; font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .card-label .tag { color: var(--cyan); letter-spacing: .04em; }
+    .digest {
+      display: block;
+      margin-top: 18px;
+      color: #c3d3e6;
+      font: clamp(12px, 2.45vw, 17px)/1.8 var(--mono);
+      letter-spacing: .025em;
+      overflow-wrap: anywhere;
+      text-shadow: 0 0 18px rgba(84, 242, 210, .12);
+    }
+    .hash-meta { display: flex; flex-wrap: wrap; gap: 9px 22px; margin-top: 14px; color: #73829a; font: 10px var(--mono); }
+    .hash-meta span::before { content: "●"; margin-right: 7px; color: var(--cyan); font-size: 8px; }
+
+    .section { padding: 74px 0; }
+    .section-heading { margin-bottom: 25px; }
+    .section-kicker { color: var(--cyan); font: 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 9px 0 0; color: #e1eaf5; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.045em; }
+    .section-subtitle { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .lab {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .2);
+      backdrop-filter: blur(12px);
+    }
+    .window-bar {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 15px;
+      border-bottom: 1px solid var(--line);
+      color: #75839a;
+      font: 10px var(--mono);
+    }
+    .window-dot { width: 7px; height: 7px; border-radius: 50%; background: #fa6f79; }
+    .window-dot:nth-child(2) { background: #f3c76c; }
+    .window-dot:nth-child(3) { background: #65d8a4; }
+    .window-title { margin-left: 8px; }
+    .lab-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+    .field-label { display: block; margin-bottom: 11px; color: #9cabc0; font: 11px var(--mono); }
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      padding: 13px;
+      border: 1px solid rgba(144, 170, 205, .17);
+      border-radius: 8px;
+      color: #d5e0ee;
+      background: rgba(5, 9, 15, .55);
+      font: 12px/1.7 var(--mono);
+    }
+    textarea::placeholder { color: #56647a; }
+    .lab-controls { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+    .lab-controls .button { min-height: 38px; font-size: 11px; }
+    .hint { color: #65748b; font: 10px var(--mono); }
+    .output {
+      min-height: 104px;
+      padding: 13px;
+      border: 1px solid rgba(84, 242, 210, .14);
+      border-radius: 8px;
+      background: rgba(7, 18, 19, .45);
+    }
+    .output-label { display: block; margin-bottom: 11px; color: #668f8a; font: 10px var(--mono); }
+    .output-hash { color: var(--cyan); font: 11px/1.8 var(--mono); overflow-wrap: anywhere; }
+    .output-hash.empty { color: #546477; }
+    .output-actions { margin-top: 13px; }
+    .output-actions .button { min-height: 34px; padding-inline: 12px; font-size: 10px; }
+    .message { min-height: 16px; margin-top: 8px; color: #f1b878; font: 10px var(--mono); }
+    .message.success { color: var(--cyan); }
+
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .principle {
+      min-height: 150px;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(18, 27, 41, .72), rgba(11, 16, 25, .75));
+    }
+    .principle-icon { color: var(--cyan); font: 18px var(--mono); }
+    .principle h3 { margin: 15px 0 7px; color: #d8e2ef; font-size: 13px; }
+    .principle p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .milestone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 24px 0 60px;
+      padding: 22px 25px;
+      border: 1px solid rgba(102, 168, 255, .2);
+      border-radius: 10px;
+      background: linear-gradient(100deg, rgba(23, 40, 62, .7), rgba(16, 25, 39, .5));
+    }
+    .milestone-label { color: #8497b1; font: 10px var(--mono); letter-spacing: .12em; }
+    .milestone-title { margin-top: 7px; color: #dae6f5; font-size: 14px; }
+    .milestone-glyph { color: var(--blue); font: 24px var(--mono); text-shadow: 0 0 22px rgba(102, 168, 255, .55); }
+    footer { border-top: 1px solid rgba(144, 170, 205, .1); }
+    .footer-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 15px; color: #65738a; font: 10px var(--mono); }
+    .footer-inner .heart { color: #f07892; }
+    .toast {
+      position: fixed;
+      z-index: 5;
+      right: 24px;
+      bottom: 24px;
+      padding: 12px 16px;
+      border: 1px solid rgba(84, 242, 210, .35);
+      border-radius: 8px;
+      color: #c9fff1;
+      background: #10211f;
+      font: 11px var(--mono);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .reveal { animation: rise-in .7s both; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 32px, 560px); }
+      .topbar { height: 66px; }
+      .brand-name { font-size: 11px; }
+      .nav { gap: 17px; font-size: 11px; }
+      .nav a:first-child { display: none; }
+      .hero { padding: 82px 0 55px; }
+      .hero-copy { font-size: 13px; }
+      .hash-inner { padding: 16px; }
+      .section { padding: 55px 0; }
+      .lab-body { grid-template-columns: 1fr; gap: 20px; padding: 17px; }
+      .principles { grid-template-columns: 1fr; }
+      .principle { min-height: 0; }
+      .milestone { margin-bottom: 42px; padding: 18px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="#" aria-label="返回首页">
+      <span class="brand-mark">&gt;_</span>
+      <span class="brand-name">my-first-sha256-repo</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about">关于</a>
+      <a href="#hash-lab">哈希实验室</a>
+      <a class="github-link" href="https://github.com/menggou1/my-first-sha256-repo" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="eyebrow reveal"><span class="status-dot"></span> GENESIS BLOCK · 001</div>
+      <h1 class="reveal"><span>一段代码，一个指纹</span></h1>
+      <p class="hero-copy reveal">这是我的第一个 SHA-256 哈希仓库。<br>每一次伟大的构建，都始于第一次 <strong>commit</strong>。</p>
+      <div class="hero-actions reveal">
+        <a class="button button-primary" href="#hash-lab">进入哈希实验室 <span aria-hidden="true">↓</span></a>
+        <a class="button" href="https://github.com/menggou1/my-first-sha256-repo" target="_blank" rel="noreferrer">查看仓库 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="wrap" aria-label="纪念哈希">
+      <div class="hash-card">
+        <div class="hash-inner">
+          <div class="card-label"><span>SHA-256 / REPO FINGERPRINT</span><span class="tag">IMMUTABLE · 256 BIT</span></div>
+          <code class="digest" id="hero-hash">03178b746eba68aeb2ea01e54462d0cd157b42264f1aa9a73b007a28a15d0337</code>
+          <div class="hash-meta"><span>INPUT: my-first-sha256-repo</span><span>ALGORITHM: SHA-256</span><span>OUTPUT: 64 HEX</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="hash-lab">
+      <div class="section-heading">
+        <span class="section-kicker">01 / INTERACTIVE TOOL</span>
+        <h2>哈希实验室</h2>
+        <p class="section-subtitle">输入任意文本，亲手生成它的 SHA-256 指纹。相同输入，永远得到相同输出。</p>
+      </div>
+      <div class="lab">
+        <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">sha256-lab — browser runtime</span></div>
+        <div class="lab-body">
+          <div>
+            <label class="field-label" for="hash-input">INPUT_STRING</label>
+            <textarea id="hash-input" maxlength="10000" placeholder="输入一些文字...">my-first-sha256-repo</textarea>
+            <div class="lab-controls">
+              <button class="button button-primary" id="hash-button" type="button">执行 SHA-256 <span aria-hidden="true">↵</span></button>
+              <span class="hint">UTF-8 · max 10k chars</span>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">OUTPUT_DIGEST</span>
+            <div class="output" aria-live="polite">
+              <span class="output-label">64-CHAR HEX STRING</span>
+              <code class="output-hash empty" id="hash-output">等待输入...</code>
+            </div>
+            <div class="output-actions">
+              <button class="button" id="copy-output" type="button" disabled>复制哈希</button>
+            </div>
+            <p class="message" id="lab-message" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="about">
+      <div class="section-heading">
+        <span class="section-kicker">02 / WHY IT MATTERS</span>
+        <h2>小小指纹，意义非凡</h2>
+        <p class="section-subtitle">一次开始，三个关于构建与创造的注脚。</p>
+      </div>
+      <div class="principles">
+        <article class="principle">
+          <div class="principle-icon">{ }</div>
+          <h3>从零开始</h3>
+          <p>第一个仓库，是把想法交给世界的起点。接下来，每一行代码都是新的可能。</p>
+        </article>
+        <article class="principle">
+          <div class="principle-icon">#256</div>
+          <h3>独一无二</h3>
+          <p>SHA-256 将内容映射成固定长度的数字指纹，微小变化，也会产生截然不同的结果。</p>
+        </article>
+        <article class="principle">
+          <div class="principle-icon">∞</div>
+          <h3>持续构建</h3>
+          <p>仓库从来不只是文件的集合。它记录探索、迭代，以及不断向前的每一步。</p>
+        </article>
+      </div>
+      <div class="milestone">
+        <div><div class="milestone-label">MILESTONE / 001</div><div class="milestone-title">第一个 SHA-256 仓库，已写入时间线。</div></div>
+        <div class="milestone-glyph" aria-hidden="true">[✓]</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner wrap">
+      <span>BUILT WITH CURIOSITY <span class="heart">♥</span> AND A LITTLE BIT OF CODE</span>
+      <span>my-first-sha256-repo · 2026</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const input = document.querySelector("#hash-input");
+    const output = document.querySelector("#hash-output");
+    const message = document.querySelector("#lab-message");
+    const copyButton = document.querySelector("#copy-output");
+    const toast = document.querySelector("#toast");
+    let toastTimer;
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2200);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const temporary = document.createElement("textarea");
+      temporary.value = text;
+      temporary.setAttribute("readonly", "");
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.append(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Clipboard access is unavailable.");
+    }
+
+    document.querySelector("#hash-button").addEventListener("click", async () => {
+      message.textContent = "";
+      message.classList.remove("success");
+      if (!window.crypto || !window.crypto.subtle) {
+        message.textContent = "Web Crypto 不可用，请通过 HTTPS 打开页面。";
+        return;
+      }
+      try {
+        const bytes = new TextEncoder().encode(input.value);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        output.textContent = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        output.classList.remove("empty");
+        copyButton.disabled = false;
+        message.textContent = "计算完成 · digest ready";
+        message.classList.add("success");
+      } catch (error) {
+        message.textContent = "计算失败，请稍后重试。";
+        console.error("SHA-256 calculation failed:", error);
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (output.classList.contains("empty")) return;
+      try {
+        await copyText(output.textContent);
+        showToast("哈希已复制到剪贴板");
+      } catch (error) {
+        message.textContent = "复制失败，请检查浏览器剪贴板权限。";
+        message.classList.remove("success");
+        console.error("Copy failed:", error);
+      }
+    });
+
+    document.querySelector("#hero-hash").addEventListener("click", async event => {
+      try {
+        await copyText(event.currentTarget.textContent);
+        showToast("纪念哈希已复制");
+      } catch (error) {
+        showToast("无法访问剪贴板");
+        console.error("Copy failed:", error);
+      }
+    });
+    document.querySelector("#hero-hash").title = "点击复制纪念哈希";
+    document.querySelector("#hero-hash").style.cursor = "copy";
+  </script>
+</body>
+</html>

@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -340,12 +343,12 @@
       </div>
     </section>
 
-    <section class="wrap" aria-label="当前主分支提交标识">
+    <section class="wrap" aria-label="当前页面部署对应的主分支提交标识">
       <div class="hash-card">
         <div class="hash-inner">
-          <div class="card-label"><span>GIT COMMIT / SHA-256</span><span class="tag">MAIN · SNAPSHOT</span></div>
-          <code class="digest" id="hero-hash">65b20f2f77030b9d0c9cc3c85179ba5f5fe3d8ff4e1f1e7dc1686a46da7bfeca</code>
-          <div class="hash-meta"><span>REF: refs/heads/main</span><span>ALGORITHM: SHA-256</span><span>OUTPUT: 64 HEX</span></div><p class="section-subtitle" id="commit-status" role="status">已核实的历史提交快照；正在尝试获取 main 分支当前提交。</p>
+          <div class="card-label"><span>GIT COMMIT / SHA-256</span><span class="tag">MAIN · DEPLOYED</span></div>
+          <code class="digest" id="hero-hash">{{ site.github.build_revision | escape }}</code>
+          <div class="hash-meta"><span>REF: refs/heads/main</span><span>ALGORITHM: SHA-256</span><span>OUTPUT: 64 HEX</span></div><p class="section-subtitle" id="commit-status" role="status">数据来源：GitHub Pages 构建版本；随每次成功部署更新。</p>
         </div>
       </div>
     </section>
@@ -488,35 +491,14 @@
 
     const heroHash = document.querySelector("#hero-hash");
     const commitTag = document.querySelector(".hash-card .tag");
-    const snapshot = heroHash.textContent;
-    async function loadCommit() {
-      const status = document.querySelector("#commit-status");
-      try {
-        const endpoints = [
-          ["https://api.github.com/repos/menggou1/my-first-sha256-repo/git/ref/heads/main", data => data.object?.sha],
-          ["https://api.github.com/repos/menggou1/my-first-sha256-repo/branches/main", data => data.commit?.sha]
-        ];
-        for (const [url, extract] of endpoints) {
-          try {
-            const response = await fetch(url, {signal: AbortSignal.timeout(5000)});
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const sha = extract(await response.json());
-            if (typeof sha !== "string" || !/^[0-9a-f]{64}$/i.test(sha)) throw new Error("Unexpected object ID");
-            heroHash.textContent = sha;
-            commitTag.textContent = "MAIN · HEAD";
-            status.textContent = "数据来源：GitHub API；查询时的 main 分支提交，不一定等于页面部署版本。";
-            return;
-          } catch (error) { console.warn("Commit lookup:", error); }
-        }
-        throw new Error("Live lookup unavailable");
-      } catch (error) {
-        heroHash.textContent = snapshot;
-        commitTag.textContent = "MAIN · SNAPSHOT";
-        status.textContent = "实时查询不可用；当前显示 2026-12-03 核实的历史提交快照，并非最新 HEAD。";
-        console.error(error);
-      }
+    const revision = heroHash.textContent.trim();
+    if (/^[0-9a-f]{64}$/i.test(revision)) {
+      heroHash.textContent = revision.toLowerCase();
+    } else {
+      heroHash.textContent = "部署提交标识不可用";
+      commitTag.textContent = "MAIN · UNAVAILABLE";
+      document.querySelector("#commit-status").textContent = "构建未提供有效的 SHA-256 提交标识；请在 GitHub 仓库查看 main 分支。";
     }
-    loadCommit();
     document.querySelector("#hero-hash").addEventListener("click", async event => {
       if (!/^[0-9a-f]{64}$/i.test(event.currentTarget.textContent)) return;
       try {
